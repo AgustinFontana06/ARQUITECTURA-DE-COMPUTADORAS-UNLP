@@ -1,0 +1,49 @@
+pila:
+4)
+PASAJE POR REGISTRO Y VALOR:
+.data
+base: .word 5
+exponente: .word 4
+result: .word 0
+
+.code
+ld $a0, base($zero)
+ld $a1, exponente($zero)
+jal potencia
+sd $v0, result($zero)
+halt
+
+potencia:daddi $v0, $zero, 1
+lazo:beqz $a1, terminar
+daddi $a1, $a1, -1
+dmul $v0, $v0, $a0
+j lazo
+terminar:jr $ra
+
+
+
+PASAJE POR REGISTROS Y REFERENCIA:
+
+.data
+base: .word 5
+exponente: .word 4
+result: .word
+
+.code
+daddi $a0, $zero, base
+daddi $a1, $zero, exponente
+jal potencia
+sd $v0, result($zero)
+halt
+
+potencia:
+ld $t0, 0($a0)
+ld $t1, 0($a1)
+daddi $v0, $zero, 1
+
+loop: beqz $t1, fin
+dmul $v0, $v0, $t0
+daddi $t1, $t1, -1
+j loop
+fin:
+jr $ra

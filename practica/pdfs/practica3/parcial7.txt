@@ -1,0 +1,92 @@
+cont equ 10h
+comp equ 11h
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+int1 equ 25h
+int2 equ 26h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+estado equ 41h
+dato equ 40h
+
+org 16
+dw f10
+
+
+org 32
+dw timer
+
+org 1000h
+msj db "hola!"
+flag db 0
+
+org 3000h
+descomprimir:
+mov al, 1
+int 7
+
+mov flag, 0
+mov al, [bx]
+out pb, al
+
+mov al, 0
+out cont, al
+
+mov al, 5
+out comp, al
+
+loop:
+cmp flag, 1 ;llamada de timer o f10
+jnz loop
+
+inc bx
+dec cl
+jnz descomprimir
+mov al, 0
+out pb, al
+
+ret
+
+org 3200h
+f10:
+mov flag, 1
+
+jmp TERMINAR
+
+mov al, 20h
+out eoi, al
+iret
+
+org 3400h
+timer:
+mov flag, 1
+
+mov al, 20h
+out eoi, al
+iret
+
+org 2000h
+cli
+mov al, 11111100b
+out imr, al ;configuro imr con timer y f10
+
+mov al, 4
+out int0, al ;id de f10
+
+mov al, 8
+out int1, al ;id de timer
+
+mov al, 00000000b ;configuro leds
+out cb, al ; 
+sti
+
+mov bx, offset msj
+mov cl, 5
+call descomprimir
+
+TERMINAR:
+int 0
+end

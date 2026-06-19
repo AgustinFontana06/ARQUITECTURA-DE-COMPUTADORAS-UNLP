@@ -1,0 +1,40 @@
+org 1000h
+A db 0
+B db 2
+res dw ?
+
+org 3000h
+MUL:
+add al, A
+dec ah
+jnz MUL
+ret
+
+org 2000h
+mov al, A
+mov ah, B
+
+cmp ah, 0
+jz EXCEPCION
+cmp al, 0
+jz EXCEPCION
+
+dec ah
+jz ES_UNO
+
+call MUL
+mov res, ax
+jmp FIN
+
+ES_UNO:
+mov ah, 0
+mov res, ax
+jmp FIN
+
+EXCEPCION:
+mov ax, 0
+mov res, ax
+
+FIN:
+int 0
+end

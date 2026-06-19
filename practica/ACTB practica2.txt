@@ -1,0 +1,37 @@
+	
+
+
+PA EQU 30H
+CA EQU 32H
+
+ORG 1000H
+mensaje1 db "LLAVE PRENDIDA"
+mensaje2 db "LLAVE APAGADA"
+
+ORG 2000H
+mov al, 0ffh
+out ca, al
+in al, pa
+
+mov al, 01010101b
+out ca, al
+in al, pa
+
+add al, 10000000b
+jc LLAVE_PRENDIDA 
+jmp LLAVE_APAGADA
+
+LLAVE_PRENDIDA:
+mov bx, offset mensaje1
+mov al, 00Eh
+int 7
+jmp FIN
+
+LLAVE_APAGADA:
+mov bx, offset mensaje2
+mov al, 00DH
+int 7
+
+FIN:
+int 0
+end

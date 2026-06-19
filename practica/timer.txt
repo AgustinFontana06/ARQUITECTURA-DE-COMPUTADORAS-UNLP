@@ -1,0 +1,53 @@
+eoi equ 20h
+imr equ 21h
+int1 equ 25h
+cont equ 10h
+comp equ 11h
+id_timer equ 5h
+
+org 20
+ dw rut_timer
+
+org 1000h
+string db "hola"
+flag db 0 ;corte
+
+org 3000h
+rut_timer:
+push bx ;salvar registros
+push ax
+
+mov bx, offset string
+mov al, offset flag - offset string
+int 7
+inc flag
+mov al, 0ffh
+out imr, al
+mov al, 20h
+out eoi, al
+pop ax
+pop bx
+iret
+
+org 2000h
+cli
+mov al, 11111101b
+out imr, al
+
+mov al, id_timer
+out int1, al
+
+;valor del comp
+mov al, 10 ;10 segundos
+out comp, al
+mov al, 0
+out cont, al ; mi contador en 0
+sti
+
+loop:
+cmp flag, 0
+jz loop
+
+
+hlt
+end

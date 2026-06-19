@@ -1,0 +1,27 @@
+.data
+A: .byte 5
+B: .byte 3
+C: .byte 0
+
+.code
+lb r1, A
+lb r2, B
+
+beqz r1, esCero
+
+slt r4, r2, r1 ;se resta r1 a r2 (A - B), r4 = 0 si A > B, r4 = 1 si A < B
+bnez r4, multiplicar
+
+daddi r3, r2, 0
+j fin
+
+esCero:
+dadd r3, r0, r0
+j fin
+
+multiplicar:
+dmuli r3, r1, 2
+
+fin:
+sb r3, C
+halt

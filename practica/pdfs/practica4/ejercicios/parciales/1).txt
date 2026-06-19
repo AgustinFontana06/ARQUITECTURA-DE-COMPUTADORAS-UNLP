@@ -1,0 +1,85 @@
+a).data
+longitud : .word 0
+cadena: .asciiz "ArquiTectuRa de ComPutaDoras"
+
+.code
+ld $t0, cadena($0) ;valor del caracter
+daddi $t1, $0, 0 ;desplazamiento
+daddi $t2, $0, 0 ;longitud
+
+loop: beqz $t0, Fin
+      daddi $t2, $t2, 1
+      daddi $t1, $t1, 8
+      ld $t0, cadena($t1)
+
+Fin: sd $t2, longitud($0)
+     halt
+
+b).data
+cadena: .asciiz "adbdcdedfdgdhdid" # cadena a analizar
+car: .ascii "d" # carácter buscado
+cant: .word 0 # cantidad de veces que se repite el carácter car en cadena.
+
+.code
+lbu $t0, cadena($0) ;carácter a analizar
+lbu $t1, car($0) ;carácter buscado
+daddi $t2, $t0, 0 ;cantidad de veces q se busco
+daddi $t3, $t0, 0 ;desplazamiento
+
+loop: beqz $t0, fin
+      bne $t0, $t1, seguir
+      daddi $t2, $t2, 1 
+seguir: daddi $t3, $t3, 1
+	ld $t0, cadena($t3)
+	j loop
+fin: sd $t2, cant($0)
+     halt
+
+
+
+c).data
+string: .asciiz "ArquiTectuRa de ComPutaDoras"
+cant: .byte 0
+
+.code
+daddi $t0, $0, 0 ;cantidad
+daddi $t1, $0, 0 ;desplazamiento
+
+loop: lb $t2, string($t1)
+      beq $t2, $zero, fin ;si $t2 = 0 ir a fin
+      slti $t3, $t2, 65 ;si $t2 < 65 -> $t3 = 0
+      bnez $t3, seguir
+      slti $t3, $t2, 91 ;si $t2 >= 90 -> $t3 = 1
+      bne $t3, seguir
+      daddi $t0, $t0, 1
+seguir: daddi $t1, $t1, 1
+	j loop
+fin: sb $t0, cant($0)
+     halt
+
+
+
+d).data
+string: .space 100
+
+.code
+daddi $t0, $0, 1 ;cantidad de veces que imprimo el caracter
+daddi $t1, $0, 104 ;código ascii de la "h"
+daddi $t2, $0, 97 ;código ascii de la "a"
+daddi $t4, $0, 0 ;desplazamiento
+
+ciclo: dadd $t3, $0, $t0 ;guardo la cantidad de veces qdebo copiar el caracter
+
+loop: beqz $t3, avanzar ;si mi contador llego a 0 voy a fin
+      sb $t2, string($t4) ;guardo el caracter
+      daddi $t4, $t4, 1 ;aumento el desplazamiento
+      daddi $t3, $t3, -1 ;decremento el contador
+      j loop
+
+avanzar: beq $t2, $t1, fin
+	 daddi $t2, $t2, 1 ;aumento de caracter
+         daddi $t0, $t0, 1 ;aumento cantidad de veces que debo imprimir
+         j ciclo
+
+fin:   sb $zero, string($t4)
+       halt

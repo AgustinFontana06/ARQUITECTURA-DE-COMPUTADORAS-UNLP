@@ -1,0 +1,53 @@
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+
+org 1000h
+mensaje db "activado"
+lim db ?
+flag db 0
+
+org 3000h
+config:
+mov al, 11111111b
+out ca, al
+ret
+
+org 3200h
+verificar:
+in al, pa
+cmp al, 10000001b
+jnz seguir
+
+cmp flag, 1
+jz seguir
+ret
+
+org 3400h
+imprimir:
+mov bx, offset mensaje
+mov al, offset lim - offset mensaje
+int 7
+mov flag, 1
+ret
+
+org 2000h
+call config
+
+loop:
+call verificar
+call imprimir
+seguir:
+in al, pa
+cmp al, 10000001b
+jz seguir2
+mov flag, 0
+seguir2:
+jmp loop
+
+int 0
+end

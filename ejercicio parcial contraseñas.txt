@@ -1,0 +1,39 @@
+org 1000h
+contra2 db "1234"
+contra1 db 0
+
+org 3000h
+LEER_CONTRA:
+int 6
+int 7
+inc bx
+dec cl
+jnz LEER_CONTRA
+ret
+
+COMPARAR_STRING:
+mov bx, offset contra2
+mov dx, [bx]
+jnz SON_DISTINTOS
+mov al, 0ffh
+jmp SON_IGUALES
+SON_DISTINTOS:
+mov al, 00h
+SON_IGUALES:
+ret
+
+MOSTRAR_MENSAJE:
+
+ret
+
+
+org 2000h
+mov al, 1;
+mov cl, 4
+mov bx, offset contra1
+call LEER_CONTRA
+
+call COMPARAR_STRING
+
+int 0
+end

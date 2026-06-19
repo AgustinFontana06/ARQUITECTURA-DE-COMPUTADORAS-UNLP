@@ -1,0 +1,29 @@
+org 1000h
+A db 2
+B db 3
+res dw 0
+
+org 3000h
+MULT:
+mov bx, sp
+add bx, 2
+mov ax, [bx]
+mov dx, 0
+cmp ah, 0
+jz FIN
+BUCLE:
+add dl, al
+dec ah
+jnz BUCLE  
+FIN:
+ret
+
+org 2000h
+mov al, A
+mov ah, B
+push ax
+call MULT
+mov res, dx
+pop ax
+int 0
+end

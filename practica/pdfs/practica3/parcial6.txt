@@ -1,0 +1,102 @@
+cont equ 10h
+comp equ 11h
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+int1 equ 25h
+int2 equ 26h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+estado equ 41h
+dato equ 40h
+
+
+org 16
+dw f10
+
+org 32
+dw hs
+
+org 1000h
+msj db "INGRESE UN NUMERO DEL 1 AL 9:"
+fin db ?
+caracter db 0
+flag db 0
+
+org 3000h
+LEER_DIGITO:
+mov bx, offset msj
+mov al, offset fin - offset msj
+int 7
+
+elegir_caracter:
+mov bx, offset caracter
+int 6
+cmp caracter, 58
+jns elegir_caracter
+cmp caracter, 47
+js elegir_caracter
+
+
+ret
+
+org 3200h
+DESCENDER:
+mov bx, sp
+add bx, 2
+mov cl, [bx]
+
+loop:
+in al, estado
+and al, 1
+jnz loop
+
+mov caracter, cl
+mov al, caracter
+out dato, al
+dec cl
+cmp cl, 48
+jnz loop
+ret
+
+org 3400h
+f10:
+mov flag, 1
+
+mov al, 20h
+out eoi, al
+iret
+
+org 3600h
+hs:
+iret
+
+org 2000h
+cli
+mov al, 11111010b
+out imr, al ;configgurar imr
+
+mov al, 4
+out int0, al ;configurar id de f10
+
+mov al, 8
+out int2, al ;configurar id de hs
+
+in al, estado
+and al, 1 ;configurar estado de hs
+sti
+
+call LEER_DIGITO
+mov ax, 0
+mov al, caracter
+push ax
+
+ciclo:
+cmp flag, 1
+jnz ciclo
+
+call DESCENDER
+int 0
+end

@@ -1,0 +1,56 @@
+pa equ 30h ;para el estado
+pb equ 31h ;para el dato
+ca equ 32h
+cb equ 33h
+;xxxxxxxx ultimos 2 bits: strobe y busy
+
+org 1000h
+mensaje db "acordeon"
+fin db ?
+
+org 3000h
+config:
+mov al, 11111101b ;strobe de salida, busy de entrada
+out ca, al
+mov al, 00000000b ;datos todos de salida
+out cb, al
+ret
+
+polling:
+in al, pa ;me fijo si esta ocupada la impresora
+and al, 1
+jnz polling
+
+call libre ;llamo a "libre" cuando esta libre
+ret
+
+
+libre:
+mov al, [bx] ;traigo el caracter a al
+out pb, al ;lo copio a mi puerto de datos
+call strobe ;hago el strobe
+
+inc bx ;paso al siguiente caracter
+cmp bx, offset fin ; 
+jnz polling
+ret
+
+strobe:
+in al, pa
+or al, 2
+out pa, al
+
+in al, pa
+and al, 0fdh
+out pa, al
+ret
+
+
+org 2000h
+call config
+mov bx, offset mensaje
+call polling
+
+
+hlt
+end

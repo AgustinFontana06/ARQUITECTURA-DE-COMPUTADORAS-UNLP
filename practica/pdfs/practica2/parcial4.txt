@@ -1,0 +1,78 @@
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+
+org 1000h
+flag db 0
+flag2 db 0
+mensaje db "Arquitectura de computadoras"
+mensaje2 db "Fin del programa"
+lim db 0
+
+org 3000h
+config:
+mov al, 0
+out cb, al
+
+mov al, 0ffh
+out ca, al
+ret
+
+org 3200h
+puntoA:
+in al, pa
+cmp al, 0
+jnz seguir
+
+fin:
+mov flag, 1
+ret
+
+org 3400h
+puntoB:
+in al, pa
+not al
+out pb, al
+ret
+
+org 3600h
+puntoC:
+in al, pa
+and al, 00000001b
+jnz imprimir
+ret
+
+org 3800h
+imprimir:
+cmp flag2, 1
+jz devolver
+mov bx, offset mensaje
+mov al, offset mensaje2 - offset mensaje
+int 7
+mov flag2, 1
+devolver:
+ret
+
+org 2000h
+call config
+
+loop:
+call puntoA
+cmp flag, 1
+jz terminar
+
+seguir:
+call puntoB
+call puntoC
+jmp loop
+
+terminar:
+mov bx, offset mensaje2
+mov al, offset lim - offset mensaje2
+int 7
+int 0
+end

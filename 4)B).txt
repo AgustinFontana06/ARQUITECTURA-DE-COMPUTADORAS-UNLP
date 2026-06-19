@@ -1,0 +1,29 @@
+org 1000h
+A db 0
+B db 3
+res dw 0
+
+org 3000h
+MULT:
+mov bx, ax
+mov dh, [bx]
+mov bx, cx
+mov dl, [bx]
+CICLO:
+dec b
+jz FIN
+add dh, A
+jnz CICLO
+
+ret
+
+org 2000h
+mov ax, offset A
+mov cx, offset B
+cmp B, 0
+jz FIN
+call MULT
+FIN:
+mov dl, 0
+hlt
+end

@@ -1,0 +1,16 @@
+.data
+longitud : .word 0
+cadena: .asciiz "ArquiTectuRa de ComPutaDoras"
+
+.code
+ld $t0, cadena($0) ;valor del caracter
+daddi $t1, $0, 0 ;desplazamiento
+daddi $t2, $0, 0 ;longitud
+
+loop: beqz $t0, Fin
+      daddi $t2, $t2, 1
+      daddi $t1, $t1, 8
+      ld $t0, cadena($t1)
+
+Fin: sd $t2, longitud($0)
+     halt

@@ -1,0 +1,62 @@
+. VALOR Y PILA: enviar por valor a traves de la pila y devolviendo por valor en un registro
+
+.data
+base: .word 5
+exponente: .word 4
+result: .word 0
+
+.code
+daddi $sp, $0, 0x400
+ld $a0, base($0)
+ld $a1, exponente($0)
+daddi $sp, $sp, -16
+sd $a0, 0($sp)
+sd $a1, 8($sp)
+jal potencia
+daddi $sp, $sp, 16
+sd $v0, result($0)
+halt
+
+potencia: ld $t0, 0($sp)
+	  ld $t1, 8($sp)
+	  daddi $v0, $0, 1
+
+loop: beqz $t1, fin
+      dmul $v0, $v0, $t0
+      daddi $t1, $t1, -1
+      j loop
+
+fin:  jr $ra
+      
+
+. REFERENCIA Y PILA: enviar por referencia a traves de la pila y devolver por valor en un registro
+
+.data
+base: .word 5
+exponente: .word 4
+result: .word 0
+
+.code
+daddi $sp, $0, 0x400
+daddi $a0, $0, base
+daddi $a1, $0, exponente
+daddi $sp, $sp, -16
+sd $a0, 0($sp)
+sd $a1, 8($sp)
+jal potencia
+sd $v0, result($0)
+halt
+
+potencia: daddi v0, $0, 1
+	  ld $t3, 0($sp)
+	  ld $t2, 8($sp)
+	  daddi $sp $sp, 16
+	  ld $t1, 0($t3)
+	  ld $t0, 0($t2)
+
+loop: beqz $t1, fin
+      dmul $v0, $v0, $t0
+      daddi $t1, $t1, -1
+      j loop
+
+fin:  jr $ra

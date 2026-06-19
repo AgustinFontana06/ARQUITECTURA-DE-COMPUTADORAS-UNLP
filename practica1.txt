@@ -1,0 +1,51 @@
+6)b)org 1000h
+caracter db ?
+CANT db 0
+
+org 2000h
+mov bx, offset caracter
+mov al, 1
+
+LOOP:
+int 6
+int 7 
+cmp caracter, 'a'
+jz CARACTER_A
+cmp caracter, '.'
+jnz LOOP
+
+jmp FIN
+
+
+CARACTER_A:
+inc CANT
+jmp LOOP
+
+
+FIN:
+mov dl, CANT
+int 0
+end
+
+5)d)org 1000h
+num db '0'
+lf db 0Ah
+
+org 2000h
+mov al, 1
+mov bx, offset num
+int 7
+mov bx, offset lf
+int 7
+
+LOOP: 
+add num, 1
+mov bx, offset num
+int 7
+mov bx, offset lf
+int 7
+cmp num, '9'
+jnz LOOP
+
+int 0
+end

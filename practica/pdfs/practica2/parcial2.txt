@@ -1,0 +1,47 @@
+cont equ 10h
+comp equ 11h
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+int1 equ 25h
+int2 equ 26h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+estado equ 41h
+dato equ 40h
+
+
+ORG 1000H
+mensaje1 db "LLAVE PRENDIDA"
+mensaje2 db "LLAVE APAGADA"
+patron db 10101010b
+
+org 3000h
+enviar_datos:
+mov dl, al ;guardo en dl el valor de mis llaves
+and al, patron  ;lo modific para las luces
+out pb, al ;lo mando a las luces
+cmp dl, patron ;comparo mis llaves con el patron
+jz FIN
+ret
+
+ORG 2000H
+mov al, 0
+out cb, al
+
+mov al, 0ffh
+out ca, al
+
+loop:
+in al, pa
+call enviar_datos
+jmp loop
+
+FIN:
+mov bx, offset mensaje1
+mov al, offset mensaje2 - offset mensaje1
+int 7
+int 0
+end

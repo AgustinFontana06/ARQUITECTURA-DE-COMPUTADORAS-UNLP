@@ -1,0 +1,122 @@
+Tener en cuenta: IF(se busca la instrucción en MI, se suma PC), ID(se decodifica la instrucción y se leen los operandos, además se identifican los registros fuentes, NO se accede a memoria, también se calcula la dir de salto), EX(la Alu ejecuta operaciones), MEM(se accede a la memoria de datos si es necesaria una lectura o escritura), WB(se guarda el resultado final en un registro)
+
+1) en que etapa se realizan estas acciones? (IF, ID, EX, MEM, WB)
+
+A. decidir si se toma un salto o no ID V
+B. Buscar la instrucción en memoria y llevarla a la cpu EX X IF
+C. Calcular la dirección de un acceso a memoria MEM X EX
+D. Guardar el valor de un registro en memoria MEM
+E. Traer de memoria un valor a un registro intermedio WB X MEM
+F. Almacenar el valor final de un registro WB V
+G. Calcular la dirección de un salto ID V
+H. Verificar si están disponibles los operandos necesarios para continuar con la ejecución de la instrucción ID V
+
+2) Que se realiza en cada etapa del cauce estas instrucciones:
+
+a) daddi $t1, $t2, 4: 
+. IF: se busca la instrucción sumando el PC
+. ID: se decodifica la instrucción y se buscan los operandos($t1, $t2, 4)
+. EX: se realiza la suma entre $t2 y 4
+. MEM: no se realiza porque no necesita ningún dato en memoria
+. WB: se guarda el valor en el registro $t1
+
+b) dadd $t2, $t4, $t3:
+. IF: se busca la instrucción sumando el PC
+. ID: se decodifica la instrucción y se buscan los operandos($t2, $t4, $t3)
+. EX: se realiza la suma entre $t4 y $t3
+. MEM: no se realiza porque no necesita ningund dato en memoria
+. WB: se guarda el valor en el registro $t2
+
+c) sd $t3, tabla($t2):
+. IF: se busca la instrucción sumando el PC
+. ID: se decodifica la instrucción y se buscan los operandos($t3, elemento del vector)
+. EX: se calculala dirección efectiva tabla($t2)
+. MEM: se guarda en memoria $t3
+. WB: no se usa
+
+d) ld $t3, tabla($t2):
+. IF: se busca la instrucción sumando el PC
+. ID: se decodifica la instrucción y se buscan los operandos($t2)
+. EX: se calcula la dir efectiva
+. MEM: se lee el valor desde memoria
+. WB: se uarda en $t3 el valor
+
+e) bneq $t1, $t2, loop:
+. IF: se busca la instrucción sumando el PC
+. ID: se decodifica la instrucción y se buscan los operandos($t1, $t2)
+. EX: se restan $t1, $t2 y se calcula la dir de salto
+. MEM: no se busca ningún dato en memoria
+. WB: no se necesita realizar porque no hay registros para copiar
+
+f) j loop: 
+. IF: se busca la instrucción sumando el PC
+. ID: se decodifica la instrucción y se calcula la dir de salto
+. EX: salta
+. MEM: no se realiza
+. WB: no se realiza
+
+3) calculo de cpi
+
+PARTE 2: ATASCOS POR RAW
+
+1) programa A: 
+daddi $t1, $0, 5
+daddi $t2, $0, 7
+slt $t3, $t1, $t2
+daddi $t1, $0, 1
+and $t4, $t3, $t1
+daddi $t1, $t0, 8
+sd $t4, A($t1)
+
+programa B:
+ld $t1, A($t0)
+dsll $t1, $t1, 2
+ld $t2, B($0)
+dsub $t1, $t1, $t2
+ld $t3, C($0)
+dadd $t1, $t1, $t3
+sd $t1, R($0) 
+
+PARTE 3: ATASCOS POR SALTO (BTS)
+
+.salto condicional:
+.data
+A: .word 0
+B: .word 0
+.code
+ld $t1, A($0)
+ld $t2, B($0)
+bne $t1, $t2, no
+daddi $t3, $0, 1
+j fin
+no: daddi $t3, $0, 0
+fin: sd $t3, C($0)
+halt
+
+.for:
+.data
+res: .word 0
+.code
+daddi $t1, $0, 4
+daddi $t2, $0, 3
+daddi $t3, $0, 0
+loop: dadd $t3, $t3, $t2
+      daddi $t1, $t1, -1
+      bnez $t1, loop
+      sd $t3, RES($0)
+      halt
+
+.while:
+.data
+A: .word 1,3,2,0
+RES: .word
+.code
+daddi $t1, $0, 0
+daddi $t2, $0, 0
+loop: ld $t3, A($t1)
+      beqz $t3, fin
+      dadd $t2, $t2, $t3
+      daddi $t1, $t1, 8
+      j loop
+fin: sd $t2, RES($0)
+     halt

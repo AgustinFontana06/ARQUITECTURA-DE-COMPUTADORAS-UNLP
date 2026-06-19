@@ -1,0 +1,15 @@
+.data
+N: .byte 5
+F: .byte 0
+
+.code
+lb r1, N ;variable para el numero
+daddi r2, r0, 1
+
+loop:
+dmul r2, r2, r1
+daddi r1, r1, -1
+bnez r1, loop
+
+sb r2, F
+halt

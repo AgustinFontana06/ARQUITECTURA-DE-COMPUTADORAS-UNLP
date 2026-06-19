@@ -1,0 +1,77 @@
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+
+org 16
+dw interrupcion_f10
+
+org 1000h
+caracteres db ?
+
+org 3000h
+interrupcion_f10:
+call polling
+mov bx, offset caracteres
+repetir:
+mov al, [bx] ;le paso mi caracter a al
+out pb, al ;lo imprimo
+call strobe ;hago strobe
+inc bx ; paso a mi siguiente caracter
+dec cl
+jnz repetir
+
+;cuando imprimio todo
+mov al, 20h
+out eoi, al ;configuro eoi
+mov al, 0ffh
+out imr, al ;desactivo interrupcion
+iret
+
+org 3200h
+strobe:
+in al, pa
+or al, 2; 00000010
+out pa, al
+
+in al, pa
+and al, 0fdh
+out pa, al
+ret
+
+org 3400h
+polling:
+in al, pa
+and al, 00000001b ;me traigo mi bit de busy
+jnz polling
+ret
+
+org 2000h
+cli
+mov cl, 0 ;pongo micontador en 0
+
+mov al, 11111110b
+out imr, al ;configuro mi imr para la int f10
+
+mov al, 4
+out int0, al ;le paso mi id
+
+mov al, 0
+out cb, al ;configuro mis datos para que sean de salida
+
+mov al, 11111101b
+out ca, al ;strobe de salida, busy de entrada
+sti
+
+mov bx, offset caracteres
+loop:
+int 6 ;pido caracter
+inc bx
+inc cl
+jmp loop
+
+int 0
+end

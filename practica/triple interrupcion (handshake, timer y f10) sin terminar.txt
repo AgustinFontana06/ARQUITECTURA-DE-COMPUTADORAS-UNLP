@@ -1,0 +1,109 @@
+comp equ 10h
+cont equ 11h
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+int1 equ 25h
+int2 equ 26h
+dato equ 40h
+estado equ 41h
+; x xxxxx x x ; bit7 de interrupcion
+; bit1 de strobe; bit 0 de busy
+
+org 12
+dw teclaf10
+
+org 20
+dw timer
+
+org 36
+dw IMPRIMIR
+
+org 1000h
+mensaje db "milanesas"
+fin db ?
+mensaje2 db "jijiji"
+flag db 0
+
+org 3000h
+IMPRIMIR:
+mov al, [bx]
+out dato, al
+inc bx
+dec cl
+jnz volver
+
+mov al, 0ffh
+out imr, al
+
+volver:
+mov al, 20h
+out eoi, al
+iret
+
+org 3200h
+teclaf10:
+push ax
+mov al, 20h
+out eoi, al
+pop ax
+jmp finalizar
+iret
+
+
+org 3400h
+timer:
+mov bx, offset mensaje2
+mov al, 6
+int 7
+mov flag, 1
+
+mov al, 20h
+out eoi, al
+iret
+
+org 2000h 
+;coniguracion pic
+cli
+mov al, 11111000b ;solo handshake y f10 habilitado
+out imr, al
+
+;id 
+mov al, 9
+out int2, al
+
+mov al, 3
+out int0, al
+
+mov al, 5
+out int1, al
+
+mov al, 5
+out comp, al
+
+mov al, 0
+out cont, al
+
+;configuracion del handshake como interrupcion
+in al, estado
+or al, 80h; 10000000 fuerzo el bit de int a 1
+out estado, al
+
+;configuacion del mensaje
+mov bx, offset mensaje
+mov cl, offset fin - offset mensaje
+sti
+
+loop1:
+cmp cl, 0
+jnz loop1
+
+finalizar:;finalizo las interrupciones
+in al, estado
+and al, 01111111b
+out estado, al
+
+mov al, 0ffh
+out imr, al
+hlt
+end

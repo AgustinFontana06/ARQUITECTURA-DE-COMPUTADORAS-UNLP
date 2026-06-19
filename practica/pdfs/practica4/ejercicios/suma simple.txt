@@ -1,0 +1,12 @@
+.data
+A: .byte 5
+B: .byte 3
+C: .byte 0
+
+
+.code
+lb r1, A
+lb r2, B
+dadd r3, r1, r2
+sb r3, C
+halt

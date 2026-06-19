@@ -1,0 +1,27 @@
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+
+org 1000h
+
+org 2000h
+call conf
+call llaves
+
+org 3000h
+conf:
+mov al, 00000000b
+out cb, al
+mov al, 11111111b
+out ca, al
+ret
+
+llaves:
+in al, pa ;leo la llave
+out pb, al ;prendo led
+jmp llaves
+ret
+
+hlt
+end

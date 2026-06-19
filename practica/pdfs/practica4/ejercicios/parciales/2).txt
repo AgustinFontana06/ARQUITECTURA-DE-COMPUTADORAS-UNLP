@@ -1,0 +1,113 @@
+a).data
+vector: .byte 1,2,3,4,5,6,7,8,9,10
+pos: .byte 0
+
+.code
+daddi $t0, $0, 0 ;cantidad de números positivos
+daddi $t1, $0, 10 ;cantidad de elementos restantes
+daddi $t3, $0, 0 ;desplazamiento
+loop: beqz $t1, fin
+      lb $t2, vector($t3)
+      slti $t4, $t2, 48
+      bnez $t4, seguir
+      daddi $t0, $t0, 1
+seguir:daddi $t3, $t3, 1
+       daddi $t1, $t1, -1
+       j loop
+fin: sb $t0, pos($0)
+     halt
+
+b).data
+vector: .byte 1,2,3,4,5,6,7,8,9,10
+max: .byte 0
+
+.code
+daddi $t0, $0, 0; mi numero máximo
+daddi $t1, $0, 0; desplazamiento
+daddi $t3, $0, 10; cantidad de elementos restantes
+loop: beqz $t3, fin
+      lb $t2, vector($t1)
+      slt $t4, $t2, $t0
+      bnez $t4, seguir
+      dadd $t0, $0, $t2
+seguir:daddi $t1,$t1, 1
+       daddi $t3, $t3, -1
+       j loop
+fin: sb $t0, max($0)
+     halt 
+
+c).data 
+vector: .byte 1,2,3,4,5,6,7,8,9,10
+
+.code
+daddi $t0, $0, 10 ;cantidad elementos restantes
+daddi $t1, $0, 0; desplazamiento
+
+loop: beqz $t0, fin
+      lb $t2, vector($t1)
+      dadd $t2, $t2, $t2
+      sb $t2, vector($t1)
+      daddi $t1, $t1, 1
+      daddi $t0, $t0, -1
+      j loop
+fin: halt
+
+d).data
+vector: .space 10 ;10 bytes
+
+.code
+daddi $t0, $0, 10 ;cantidad de elementos restantes
+daddi $t1, $0, 0 ;desplazamiento
+daddi $t3, $0, 1 ;números, empieza de 0, sigue en 1, 2, 3, etc
+
+loop: beqz $t0, fin ;si mi cantidad es 0 finalizar
+      dadd $t2, $0, $t3 ;cargo en $t2 mi numero
+      and $t2, $t2, 1 ;me fijo si es impar
+      beqz $t2, seguir ;si dio 0 (es par), ir a seguir
+      sb $t3, vector($t1) ;si es impar guardar el numero
+      daddi $t1, $t1, 1 ;aumentar el desplazamiento para el proximo numero
+      daddi $t0, $t0, -1 ;restar cantidad
+seguir:daddi $t3, $t3, 1 
+       j loop ;volver a loop
+fin: halt ;finalizar
+      
+
+e).data
+vector: space 10
+
+.code
+daddi $t0, $0, 10 ;elementos restantes
+daddi $t1, $0, 0 ;desplazamiento
+daddi $t2, $0, 0 ;contador de números (0,1,2,3,etc)
+daddi $t3, $0, 0 ;números Fibonacci
+daddi $t4, $0, 1 ;números Fibonacci
+
+loop: beqz $t0, fin ;si se me acabaron los elementos restantes ir a fin
+      bne $t2, $t3, seguir ;si mi numero no pertenece a Fibonacci ir a seguir
+      sb $t2, vector($t1) ;guardar el numero
+      daddi $t1, $t1, 1 ;aumentar desplazamiento
+      daddi $t0, $t0, -1 ;decrementar cantidad
+      dadd $t5, $t3, $t4
+      dadd $t3, $0, $t4
+      dadd $t4, $0, $t5
+seguir: daddi $t2, $t2, 1
+        j loop
+fin: halt
+
+f) .data
+vector: .byte 1,2,3,4,5,6,7,8,9,10
+Nvector: .space 10 ;10 bytes
+
+.code
+daddi $t0, $0, 10 ;cantidad de elementos restantes
+daddi $t1, $0, 0; desplazamiento vector
+daddi $t3, $0, 0; desplazamiento nuevo vector
+loop: beqz $t0, fin
+      lb $t2, vector($t1)
+      and $t4, $t2, 1
+      beqz $t4, noImpar
+      sb $t2, Nvector($t3)
+      daddi $t3, $t3, 1
+      daddi $t0, $t0, -1
+noImpar: 
+       

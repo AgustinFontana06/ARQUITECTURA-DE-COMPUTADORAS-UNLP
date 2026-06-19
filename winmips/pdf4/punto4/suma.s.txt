@@ -1,0 +1,19 @@
+.data
+tabla: .word 1,2,3,4,5,6	
+suma: .word 0
+
+.code
+daddi $a0, $0, tabla
+daddi $a1 $0, 6
+jal suma
+sd $v0, suma($0)
+halt
+
+suma: 
+daddi $v0, $v0, 0
+loop:
+ld $v0, 0($a0)
+daddi $a0, $a0, 8
+daddi $a1, $a1, -1
+bnez $a1, loop
+jr $ra

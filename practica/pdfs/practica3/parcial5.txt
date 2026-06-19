@@ -1,0 +1,98 @@
+cont equ 10h
+comp equ 11h
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+int1 equ 25h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+
+org 16
+dw sub_timer
+
+org 1000h
+estado db ?
+flag db 0
+
+org 3200h
+sub_timer:
+mov al, 11111111b
+out pb, al
+
+cmp flag, 1
+jz cambio
+mov flag, 1
+jmp terminar
+cambio:
+mov al, 0
+out pb, al
+mov flag, 0
+
+terminar:
+mov al, 20h
+out eoi, al
+iret
+
+org 3000h
+LUCES_12:
+mov bx, sp
+add bx, 2
+mov bx, [bx]
+mov al, [bx] ;paso a al el estado
+
+and al, 10000000b;me fijo si mi bit7 esa prendido
+jz SEGUIR ;si no esta prendido anda a seuir
+
+
+PRENDER:
+mov al, 0
+out cont, al ;confiuro cont
+
+mov al, 00001100b
+out comp, al ; confiuro comp
+
+loop1:
+cmp flag, 1 ;espero los 12 segundos
+jnz loop1
+
+mov al, 0
+out cont, al ;confiuro cont
+
+mov al, 00001100b
+out comp, al ; confiuro comp
+
+loop2:
+cmp flag, 0
+jnz loop2
+
+SEGUIR:
+ret
+
+org 2000h
+cli
+mov al, 11111101b
+out imr, al ;confiuro imr para timer
+
+mov al, 4
+out int1, al ;envio id de timer
+
+mov al, 0
+out cb, al ;configuro leds
+
+mov al, 0ffh
+out ca, al ;confiuro llaves
+sti
+
+CICLO:
+in al, pa ;me traigo el valor de mis llaves
+mov estado, al ;lo paso a mi variable
+mov ax, offset estado ;muevo a ax mi dir 
+push ax ;lo mando a la pila
+call LUCES_12
+pop ax
+jmp CICLO
+
+int 0
+end

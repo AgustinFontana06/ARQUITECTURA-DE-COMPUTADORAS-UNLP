@@ -1,0 +1,73 @@
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+
+org 16
+dw atencion_f10
+
+org 1000h
+letra db 0
+flag db 0
+
+org 3000h
+iterar_izq:
+dec cl
+cmp cl, 0
+jnz fin2
+mov flag, 0
+fin2:
+ret
+
+org 3200h
+iterar_der:
+inc cl
+cmp cl, 9
+jnz fin1
+mov flag, 1
+fin1:
+ret
+
+org 3400h
+atencion_f10:
+mov dl, cl ;guardo mi valor para no perderlo
+add cl, 2fh ;lo paso a su valor ascii
+mov letra, cl ;lo paso a mi var
+mov bx, offset letra
+mov al, 1
+int 7 ;imprimo
+mov letra, dl ;devuelvo su valor original al var
+mov cl, dl ; y tambien al registro
+
+
+mov al, 20h
+out eoi, al
+iret
+
+org 2000h
+cli
+mov al, 11111110b
+out imr, al
+
+mov al, 4
+out int0, al
+
+mov cl, letra
+sti
+
+
+loop:
+call iterar_der ;itero a la derecha
+cmp flag, 1 ;completo una vuelta?
+jnz loop ;si no, que vuelva a sumar
+seguir:
+call iterar_izq ;si completo la vuelta ahora anda a la izq
+cmp flag, 0 ;termino la vuelta?
+jnz seguir ;si no es asi hace la vuelta de vuelta
+jmp loop ;se repite todo de nuevo
+
+int 0
+end

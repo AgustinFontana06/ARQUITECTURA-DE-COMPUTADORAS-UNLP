@@ -1,0 +1,22 @@
+.data
+A: .byte 5
+B: .byte 3
+S: .byte 0
+P: .byte 0
+D: .byte 0
+
+.code
+lb r1, A
+lb r2, B
+
+dadd r3, r2, r1
+sb r3, S
+
+dmul r4, r1, r2
+daddi r4, r4, 2
+sb r4, P
+
+dmul r5, r1, r1
+ddiv r6, r5, r2
+sb r6, D
+halt

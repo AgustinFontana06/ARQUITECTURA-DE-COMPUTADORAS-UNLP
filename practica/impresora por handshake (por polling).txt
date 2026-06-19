@@ -1,0 +1,40 @@
+dato equ 40h
+estado equ 41h
+; x xxxxx x x ; bit7 de interrupcion
+; bit1 de strobe; bit 0 de busy
+
+org 1000h
+mensaje db "acordeon"
+fin db ?
+
+org 3000h
+config:
+in al, estado ;leo el estado
+and al, 07fh ; fuerzo a 0 el bit de interrupcion
+out estado, al ;lo envio al estado 
+ret
+
+leerMensaje:
+mov bx, offset mensaje
+call polling ;hago consulta de estado
+ret
+
+polling:
+in al, estado ;me guardo el estado
+and al, 1 ;me fijo si esta ocupada
+jnz polling ;si esta ocupada, vuelvo a preguntar
+
+mov al, [bx] ;me traigo el caracter
+out dato, al ;lo envio al hs
+inc bx ;paso al siguiete caracter
+cmp bx, offset fin ;me fijo si es el final del mensaje
+jnz polling; si no es asi repito
+ret
+
+org 2000h
+call config
+call leerMensaje
+
+
+hlt
+end

@@ -1,0 +1,56 @@
+ORG 1000H
+MENSAJE db ?
+
+FIN db ?
+
+ORG 3700H
+A_MIN: ADD AL, 20H
+       RET
+
+
+; es_mayus: Recibe un carácter en el registro AL 
+; y retorna en AH el valor 0FFh si es mayúscula y 0 de lo contrario. 
+
+ORG 3500H  
+ES_MAYUS: MOV AH, 0
+          CMP AL, 'A'
+          JS NO_ES
+          MOV DH, 'Z'
+          CMP DH, AL
+          JS NO_ES
+          MOV AH, 0FFH 
+   NO_ES: RET
+
+
+;la subrutina debe recibir en bx la dir del string
+; y en al la logitud
+
+ORG 3000H 
+STRING_A_MINUS: MOV CL, AL    ;tamaño string lo paso a cl ya que a al lo voy a necesitar
+        VUELVO: MOV AL, [BX] 
+                CALL ES_MAYUS
+                CMP AH, 0
+                JZ SIGO       ;si AH=0, entonces SIGO ya que es minuscula
+                CALL A_MIN
+                MOV [BX], al
+          SIGO: INC BX
+                DEC CL
+                JNZ VUELVO
+                RET
+    
+
+ORG 2000H
+REPETIR:
+MOV BX, OFFSET MENSAJE
+int 6
+cmp bx, 46
+jz FIN_PROGRAMA
+MOV AL, OFFSET FIN - OFFSET MENSAJE
+CALL STRING_A_MINUS
+MOV BX, OFFSET MENSAJE
+MOV AL, OFFSET FIN - OFFSET MENSAJE
+INT 7
+jmp REPETIR
+FIN_PROGRAMA:
+hlt
+END

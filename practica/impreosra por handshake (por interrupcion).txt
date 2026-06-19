@@ -1,0 +1,213 @@
+eoi equ 20h
+imr equ 21h
+int2 equ 26h
+dato equ 40h
+estado equ 41h
+; x xxxxx x x ; bit7 de interrupcion
+; bit1 de strobe; bit 0 de busy
+
+org 36
+dw IMPRIMIR
+
+org 1000h
+mensaje db "milanesas"
+fin db ?
+
+org 3000h
+IMPRIMIR:
+mov al, [bx]
+out dato, al
+inc bx
+dec cl
+jnz volver
+
+mov al, 0ffh
+out imr, al
+
+volver:
+mov al, 20h
+out eoi, al
+iret
+
+
+org 2000h 
+;coniguracion pic
+cli
+mov al, 11111011b ;solo handshake habilitado
+out imr, al
+
+;id 
+mov al, 9
+out int2, al
+
+
+
+;configuracion del handshake como interrupcion
+in al, estado
+or al, 80h; 10000000 fuerzo el bit de int a 1
+out estado, al
+
+;configuacion del mensaje
+mov bx, offset mensaje
+mov cl, offset fin - offset mensaje
+sti
+
+loop:
+cmp cl, 0
+jnz loop
+
+hlt
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+eoi equ 20h
+imr equ 21h
+int2 equ 26h
+dato equ 40h
+estado equ 41h
+; x xxxxx x x ; bit7 de interrupcion
+; bit1 de strobe; bit 0 de busy
+
+org 1000h
+mensaje db "acordeon"
+fin db ?
+
+org 3000h
+IMPRIMIR:
+push ax
+mov al, [bx]
+out dato, al
+inc bx
+
+mov al, 20h
+out eoi, al
+
+pop ax
+iret
+
+
+org 2000h ;configuro vector en 9
+mov ax, IMPRIMIR 
+mov bx, 36 ;36 = 9 * 4
+mov [bx], ax 
+
+;coniguracion pic
+cli
+mov al, 11111011b ;solo handshake habilitado
+out imr, al
+
+mov al, 9
+out int2, al
+sti
+
+mov bx, offset mensaje
+
+;configuracion del handshake como interrupcion
+in al, estado
+or al, 80h; 10000000 fuerzo el bit de int a 1
+out estado, al
+
+poll:
+cmp bx, offset fin ;me fijo si llegue al final
+jnz poll
+
+in al, estado
+and al, 07fh;01111111
+out estado, al
+
+hlt
+end
+
+
+
+
+
+
+
+
+eoi equ 20h
+imr equ 21h
+int2 equ 26h
+dato equ 40h
+estado equ 41h
+; x xxxxx x x ; bit7 de interrupcion
+; bit1 de strobe; bit 0 de busy
+
+org 36
+dw IMPRIMIR
+
+org 1000h
+mensaje db ?
+
+org 3000h
+IMPRIMIR:
+int 6 ;ingreso dato 
+mov al, [bx] ;le paso a al el dato
+out dato, al ;lo muestro en la impresora
+inc bx ;avanzp
+dec cl
+jnz volver ;termino¿¿ si no termino ir a volver
+
+mov al, 0ffh ;una vez que se imrimio todo desactivo
+out imr, al ;el handshake
+
+volver:
+mov al, 20h
+out eoi, al ;avisarle al eoi que termino un ciclo
+;y volver a imprimir
+iret
+
+
+org 2000h 
+;coniguracion pic
+cli
+mov al, 11111011b ;solo handshake habilitado
+out imr, al
+
+;id 
+mov al, 9
+out int2, al
+
+;configuracion del handshake como interrupcion
+in al, estado
+or al, 80h; 10000000 fuerzo el bit de int a 1
+out estado, al
+;configuacion del mensaje
+mov bx, offset mensaje
+mov cl, 10
+sti
+
+
+loop:
+cmp cl, 0
+jnz loop
+
+hlt
+end

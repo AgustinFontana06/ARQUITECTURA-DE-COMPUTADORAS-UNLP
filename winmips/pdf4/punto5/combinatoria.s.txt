@@ -1,0 +1,52 @@
+.data
+numero: .word 6
+cantidad: .word 3
+resultado: .word 0
+
+.code
+daddi $sp, $0, 0x400
+ld $a0, numero($0)
+ld $a1, cantidad($0)
+
+jal combinatrio
+
+sd $v1, resultado($0)
+halt
+
+combinatorio:
+daddi $sp, $sp, -24
+sd $ra, 16($sp)
+sd $a0, 8($sp)
+sd $a1, 0($sp)
+
+jal factorial
+dadd $t0, $0, $v0
+
+ld $a0, 8($sp)
+ld $t2, 0($sp)
+dsub $a0, $a0, $t2
+jal factorial
+dadd $t2, $0, $v0
+
+dmul $t1, $t1, $t2
+ddiv $v1, $t0, $t1
+
+ld $ra, 16($sp)
+daddi $sp, $sp, 24
+
+jr $ra
+
+factorial:
+    daddi $sp, $sp, -8
+    sd $ra, 0($sp)
+
+    daddi $v0, $0, 1     
+    beqz $a0, fact_fin
+    dmul $v0, $v0, $a0
+    daddi $a0, $a0, -1
+    j fact_loop
+
+fact_fin:
+    ld $ra, 0($sp)
+    daddi $sp, $sp, 8
+    jr $ra

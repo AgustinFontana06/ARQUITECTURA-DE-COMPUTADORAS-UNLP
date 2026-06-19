@@ -1,0 +1,95 @@
+eoi equ 20h
+imr equ 21h
+int0 equ 24h
+pa equ 30h
+pb equ 31h
+ca equ 32h
+cb equ 33h
+
+org 16
+dw sub_f10
+
+org 1000h
+flag db 0
+mensaje db "presione f10 para empezar"
+
+org 1200h
+nuevo_mensaje db ?
+
+org 3000h
+sub_f10:
+mov cl, 10
+mov bx, offset nuevo_mensaje
+ciclo:
+int 6
+dec cl
+inc bx
+cmp cl, 0
+jnz ciclo
+
+mov al, 20h
+out eoi, al
+
+mov flag, 1
+iret
+
+org 3200h
+imprimir:
+mov bx, sp
+add bx, 2
+mov bx, [bx]
+
+polling:
+in al, pa
+and al, 1
+jnz polling
+
+mov al, [bx]
+out pb, al
+
+strobe:
+in al, pa
+or al, 00000010b
+out pa, al
+in al, pa
+and al, 11111101b
+out pa, al
+
+inc bx
+dec cl
+cmp cl, 0
+jnz polling
+
+ret
+
+org 2000h
+cli
+mov al, 11111110b
+out imr, al ;configuro imr para f10
+
+mov al, 4
+out int0, al ;selecciono id
+
+mov al, 00000000b
+out cb, al ;confiuro datos de salida
+
+mov al, 00000001b
+out ca, al ;configuro estado
+
+mov bx, offset mensaje
+mov al, 00011001b
+int 7 ;imprimo mensaje
+sti
+
+loop:
+cmp flag, 0
+jz loop
+
+mov bx, offset nuevo_mensaje
+mov cl, 10
+push bx
+call imprimir
+pop bx
+
+int 0
+end

@@ -1,0 +1,33 @@
+.data
+vector: .word 5, 7, 8, 11, 34
+
+.code
+daddi $sp, $zero, 0x400
+ld $a0, vector ;dirección de mi vector
+ld $a1, 5 ;cantidad de elementos
+jal vector_cuadrado
+halt
+
+
+vector_cuadrado: ;Subrutina1
+loop: beqz $a1, Fin
+ld $t0, 0($a0) ;cárgame lo que haya en $a0
+daddi $sp, $sp, -8
+sd $ra, 0($sp)
+jal potencia
+ld $ra, 0($sp)
+daddi $sp, $sp, 8	
+daddi $a0, $a0, 8 ;siguiente elemento
+daddi $a1, $a1, -1 ;restar cantidad
+j loop
+Fin:
+sd $t1, $ra
+jr $ra
+
+ 
+
+potencia: ;Subrutina2
+dmul $v0, $t0, $t0 ;hacele la potencia
+sd $v0, 0($a0) ;guardame el elemento potenciado
+jr $ra
+
